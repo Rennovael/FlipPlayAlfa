@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id" style="color-scheme:dark" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>FlipPlay – Anime, Drama, Manga, Light Novel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/tailwind-config.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="font-sans antialiased">
+
+    <header class="sticky top-0 z-50 border-b border-line bg-bg">
+        <nav class="mx-auto flex max-w-5xl items-center justify-between px-5 py-4" aria-label="Navigasi utama">
+            <a href="#beranda" class="font-display text-3xl font-bold">FlipPlay</a>
+            <ul class="hidden gap-8 text-sm font-medium text-soft md:flex">
+                <li><a class="hover:text-ink" href="#beranda">Beranda</a></li>
+                <li><a class="hover:text-ink" href="#konten">Katalog</a></li>
+                <li id="studioNavItem" hidden><a class="hover:text-ink" href="#creatorStudio">Creator Studio</a></li>
+                <li><a class="hover:text-ink" href="index.php">Demo OOP PHP</a></li>
+                <li><a class="hover:text-ink" href="vibe-grid.html">The Vibe Grid</a></li>
+            </ul>
+            <div id="authActions" class="api-auth-actions">
+                <button id="openLogin" class="api-button api-button-quiet" type="button">Masuk</button>
+                <button id="openRegister" class="api-button api-button-primary" type="button">Daftar</button>
+            </div>
+            <div id="userActions" class="api-user-actions" hidden>
+                <span id="userBadge" class="api-user-badge"></span>
+                <button id="logoutButton" class="api-button api-button-quiet" type="button">Keluar</button>
+            </div>
+            <button id="menuBtn" class="p-2 text-soft md:hidden" aria-label="Buka menu" aria-expanded="false" aria-controls="mobileMenu">
+      <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+        </nav>
+        <ul id="mobileMenu" class="hidden border-t border-line px-5 pb-3 text-soft md:hidden">
+            <li><a class="block py-3" href="#beranda">Beranda</a></li>
+            <li><a class="block py-3" href="#konten">Katalog</a></li>
+            <li id="mobileStudioNavItem" hidden><a class="block py-3" href="#creatorStudio">Creator Studio</a></li>
+            <li><a class="block py-3" href="index.php">Demo OOP PHP</a></li>
+            <li><a class="block py-3" href="vibe-grid.html">The Vibe Grid</a></li>
+            <li id="mobileAuthActions" class="api-mobile-auth-actions">
+                <button id="mobileOpenLogin" class="api-button api-button-quiet" type="button">Masuk</button>
+                <button id="mobileOpenRegister" class="api-button api-button-primary" type="button">Daftar</button>
+            </li>
+        </ul>
+    </header>
+
+    <main>
+        <section id="beranda" class="mx-auto max-w-3xl px-5 py-20 text-center md:py-32">
+            <h1 class="font-display text-5xl font-semibold leading-tight sm:text-6xl md:text-7xl">Satu aplikasi untuk semua ceritamu</h1>
+            <p class="mx-auto mt-6 max-w-xl text-lg text-soft">Tonton anime dan drama, lalu baca manga dan light novel. Semuanya ada di FlipPlay.</p>
+            <ul class="mt-8 flex flex-wrap justify-center gap-3 text-sm font-medium">
+                <li class="rounded-full bg-accent px-5 py-2 text-onaccent">Anime</li>
+                <li class="rounded-full border border-line bg-card px-5 py-2">Manga</li>
+                <li class="rounded-full border border-line bg-card px-5 py-2">Drama</li>
+                <li class="rounded-full border border-line bg-card px-5 py-2">Light Novel</li>
+            </ul>
+            <button id="heroRegister" class="mt-10 rounded-full bg-accent px-8 py-3 font-semibold text-onaccent hover:opacity-90" type="button">Mulai jelajahi</button>
+        </section>
+
+        <section id="konten" class="mx-auto max-w-7xl px-5 pb-20 md:pb-28">
+            <div class="api-section-heading">
+                <div>
+                    <p class="api-eyebrow">KATALOG FLIPPLAY</p>
+                    <h2 class="font-display text-4xl font-semibold">Pilih ceritamu</h2>
+                </div>
+                <label class="api-search-wrap" for="catalogSearch">
+                    <span aria-hidden="true">⌕</span>
+                    <input id="catalogSearch" type="search" placeholder="Cari judul atau genre…" autocomplete="off">
+                </label>
+            </div>
+            <div id="catalogueStatus" class="api-status" role="status" aria-live="polite">Memuat katalog…</div>
+            <div id="mediaGrid" class="api-media-grid" aria-live="polite"></div>
+        </section>
+
+        <section id="creatorStudio" class="api-studio-section" hidden>
+            <div class="mx-auto max-w-7xl px-5 py-16 md:py-20">
+                <div class="api-section-heading">
+                    <div>
+                        <p class="api-eyebrow">RUANG KREATOR</p>
+                        <h2 class="font-display text-4xl font-semibold">Creator Studio</h2>
+                    </div>
+                    <p class="api-soft-copy">Kelola konten FlipPlay langsung melalui API.</p>
+                </div>
+                <div class="api-studio-layout">
+                    <form id="mediaForm" class="api-form-card" novalidate>
+                        <div class="api-form-heading">
+                            <h3 id="mediaFormTitle">Tambah konten</h3>
+                            <button id="cancelEdit" class="api-text-button" type="button" hidden>Batal edit</button>
+                        </div>
+                        <input id="mediaId" type="hidden">
+                        <label for="mediaTitle">Judul</label>
+                        <input id="mediaTitle" name="title" type="text" maxlength="255" required>
+                        <small class="api-field-error" data-error-for="title"></small>
+
+                        <div class="api-form-row">
+                            <div>
+                                <label for="mediaCategory">Kategori</label>
+                                <select id="mediaCategory" name="category" required>
+                                    <option value="Anime">Anime</option>
+                                    <option value="Manga">Manga</option>
+                                    <option value="Drama">Drama</option>
+                                    <option value="Light Novel">Light Novel</option>
+                                </select>
+                                <small class="api-field-error" data-error-for="category"></small>
+                            </div>
+                            <div>
+                                <label for="mediaYear">Tahun rilis</label>
+                                <input id="mediaYear" name="release_year" type="number" min="1900" max="2100" required>
+                                <small class="api-field-error" data-error-for="release_year"></small>
+                            </div>
+                        </div>
+
+                        <label for="mediaGenre">Genre</label>
+                        <input id="mediaGenre" name="genre" type="text" maxlength="120" placeholder="Fantasy, Adventure" required>
+                        <small class="api-field-error" data-error-for="genre"></small>
+
+                        <label for="mediaSynopsis">Sinopsis</label>
+                        <textarea id="mediaSynopsis" name="synopsis" rows="4" maxlength="5000" required></textarea>
+                        <small class="api-field-error" data-error-for="synopsis"></small>
+
+                        <label for="mediaCover">Cover (JPG, PNG, WEBP; maks. 2 MB)</label>
+                        <input id="mediaCover" name="cover" type="file" accept="image/jpeg,image/png,image/webp">
+                        <small class="api-field-error" data-error-for="cover"></small>
+                        <p id="mediaFormMessage" class="api-form-message" role="status" aria-live="polite"></p>
+                        <button id="mediaSubmit" class="api-button api-button-primary api-submit-button" type="submit">Tambah konten</button>
+                    </form>
+                    <div class="api-studio-list-wrap">
+                        <h3>Konten yang bisa dikelola</h3>
+                        <p id="studioStatus" class="api-soft-copy" role="status">Memuat konten…</p>
+                        <div id="studioList" class="api-studio-list"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <dialog id="authDialog" class="api-auth-dialog" aria-labelledby="authTitle">
+        <form id="authForm" class="api-auth-card" novalidate>
+            <button id="closeAuth" class="api-dialog-close" type="button" aria-label="Tutup">×</button>
+            <p class="api-eyebrow">AKUN FLIPPLAY</p>
+            <h2 id="authTitle" class="font-display text-3xl font-semibold">Masuk</h2>
+            <p id="authDescription" class="api-soft-copy">Masuk untuk menyimpan ceritamu.</p>
+            <div id="registerNameWrap" hidden>
+                <label for="authName">Nama</label>
+                <input id="authName" name="name" type="text" autocomplete="name" maxlength="255">
+                <small class="api-field-error" data-error-for="name"></small>
+            </div>
+            <label for="authEmail">Email</label>
+            <input id="authEmail" name="email" type="email" autocomplete="email" required>
+            <small class="api-field-error" data-error-for="email"></small>
+            <label for="authPassword">Password</label>
+            <input id="authPassword" name="password" type="password" autocomplete="current-password" required>
+            <small class="api-field-error" data-error-for="password"></small>
+            <div id="registerPasswordConfirmWrap" hidden>
+                <label for="authPasswordConfirm">Ulangi password</label>
+                <input id="authPasswordConfirm" name="password_confirmation" type="password" autocomplete="new-password">
+                <small class="api-field-error" data-error-for="password_confirmation"></small>
+            </div>
+            <p id="authMessage" class="api-form-message" role="status" aria-live="polite"></p>
+            <button id="authSubmit" class="api-button api-button-primary api-submit-button" type="submit">Masuk</button>
+            <button id="switchAuthMode" class="api-text-button api-auth-switch" type="button">Belum punya akun? Daftar</button>
+        </form>
+    </dialog>
+    <div id="toast" class="api-toast" role="status" aria-live="polite" hidden></div>
+
+    <footer class="border-t border-line">
+        <div class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-2 px-5 py-8 text-sm text-soft sm:flex-row">
+            <p class="font-display text-xl font-bold text-ink">FlipPlay</p>
+            <p><small>&copy; 2026 FlipPlay. Seluruh hak cipta dilindungi.</small></p>
+        </div>
+    </footer>
+
+    <script src="js/script.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/flipplay-demo.js"></script>
+</body>
+
+</html>

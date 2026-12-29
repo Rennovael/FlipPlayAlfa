@@ -18,6 +18,16 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'FlipPlay Demo User',
                 'password' => 'password',
+                'role' => 'user',
+            ],
+        );
+
+        User::query()->updateOrCreate(
+            ['email' => 'creator@flipplay.test'],
+            [
+                'name' => 'FlipPlay Demo Creator',
+                'password' => 'password',
+                'role' => 'creator',
             ],
         );
 

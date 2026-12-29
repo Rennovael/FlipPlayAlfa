@@ -1,59 +1,88 @@
-# FlipPlay Laravel API
+# FlipPlay
 
-REST API demo built with Laravel 12 for the FlipPlay media catalog and personal collections.
+FlipPlay adalah aplikasi katalog media untuk anime, manga, drama, dan light novel. Proyek ini menyediakan REST API Laravel serta halaman frontend yang memakai API tersebut. Pengguna dapat melihat katalog dan mengelola koleksi; creator mendapat Creator Studio untuk mengelola konten dan cover.
 
-## Requirements
+## Teknologi
 
-- PHP 8.2 or later
-- Composer
-- SQLite with the PHP PDO SQLite extension
+- Backend: PHP 8.2 atau lebih baru, Laravel 12, JWT, dan SQLite.
+- Frontend: HTML, CSS, dan JavaScript.
+- Pengujian endpoint: Postman.
 
-## Run locally
+Database lokal memakai SQLite pada `database/database.sqlite`. Karena itu, database proyek ini tidak dibuka lewat phpMyAdmin.
 
-From this directory:
+## Instalasi dan konfigurasi
 
-    composer install
-    Copy-Item .env.example .env
-    php artisan key:generate
-    php artisan migrate:fresh --seed
-    php artisan route:list --path=api
-    php artisan serve --host=127.0.0.1 --port=8097
+Pastikan PHP 8.2 atau lebih baru dan Composer sudah tersedia. Buka PowerShell di folder backend, yaitu folder yang berisi file `artisan`.
 
-The API base URL is http://127.0.0.1:8097/api. Send Accept: application/json on API requests. For write requests, also send Content-Type: application/json.
+```powershell
+composer install
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+if (!(Test-Path database/database.sqlite)) { New-Item database/database.sqlite -ItemType File }
+```
 
-The database is SQLite at database/database.sqlite. The demo seed creates:
+Untuk salinan proyek yang baru, siapkan key aplikasi dan konfigurasi JWT satu kali:
 
-- Demo user: demo@flipplay.test (user ID 1 on a fresh database)
-- Four FlipPlay media records, with the first two attached to that user's collection
+```powershell
+php artisan key:generate
+php artisan vendor:publish --provider="Tymon\JWTAuth\Providers\LaravelServiceProvider"
+php artisan jwt:secret
+```
 
-## API endpoints
+Jangan jalankan ulang perintah pembuat key pada proyek yang sedang digunakan karena token yang sudah dibuat bisa tidak berlaku. Periksa `.env` dan pastikan konfigurasi dasarnya seperti berikut:
 
-| Method | Endpoint | Purpose | Success status |
-| --- | --- | --- | --- |
-| GET | /api/media | List media; accepts search (title) and category filters | 200 |
-| GET | /api/media/{media} | Show a media record and its users | 200 |
-| POST | /api/media | Create media | 201 |
-| PATCH | /api/media/{media} | Update supplied media fields | 200 |
-| DELETE | /api/media/{media} | Delete media | 204 |
-| GET | /api/users/{user}/collection | Show a user's saved media | 200 |
-| POST | /api/users/{user}/collection/{media} | Attach media to the user's collection | 201 (200 if already attached) |
-| DELETE | /api/users/{user}/collection/{media} | Detach media from the user's collection | 200 |
+```dotenv
+APP_URL=http://127.0.0.1:8097
+DB_CONNECTION=sqlite
+CORS_ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173,http://localhost:5500,http://127.0.0.1:5500
+```
 
-Invalid request data returns HTTP 422 with a JSON message and field-level errors. A missing media or user returns HTTP 404.
+Laravel memakai `database/database.sqlite` secara default jika `DB_DATABASE` tidak diisi.
 
-Media titles are required and unique. Categories must be Anime, Manga, Drama, or Light Novel. The API uses Form Requests for validation, Eloquent belongsToMany relationships, eager loading, and API Resources. The users and media resource fields are conditionally included with whenLoaded.
+Lakukan migrasi dan isi data demo:
 
-## Postman demo
+```powershell
+php artisan migrate --seed
+```
 
-Import postman/FlipPlay_API.postman_collection.json into Postman. First run the commands above so the demo user and seed data exist, then start the server. Run the collection in order with Postman's Collection Runner:
+Seeder menyiapkan akun demo dan contoh media. Migrasi biasa tidak menghapus data yang sudah tersimpan.
 
-1. List all media and search by title.
-2. Create, show, update, and delete a media record.
-3. Attach the new media to the demo user's collection, read the collection, and detach it.
-4. Check validation failures for a missing and duplicate title, and a 404 after deletion.
+## Menjalankan aplikasi
 
-The collection contains assertions for the expected HTTP status and key response fields. Its base_url defaults to http://127.0.0.1:8097; user_id defaults to 1.
+### Backend API
 
-## Automated feature checks
+Buka terminal di folder backend yang berisi file `artisan`, lalu jalankan:
 
-Run php artisan test to verify CRUD, title search, loaded relationship resources, collection attach/detach, validation 422 responses, and 404 responses against an in-memory SQLite database.
+```powershell
+php artisan serve --host=127.0.0.1 --port=8097
+```
+
+Alamat API: `http://127.0.0.1:8097/api`. Biarkan terminal ini tetap berjalan.
+
+### Frontend
+
+Frontend tersedia di folder `frontend/`. Buka folder tersebut di VS Code, klik kanan `index.html`, lalu pilih **Open with Live Server**. Pastikan `frontend/js/config.js` mengarah ke `http://127.0.0.1:8097`. Jika memakai port frontend selain `5500` atau `5173`, tambahkan origin itu ke `CORS_ALLOWED_ORIGINS`, lalu jalankan `php artisan config:clear` di terminal API.
+
+## Fitur dan cara penggunaan
+
+| Fitur | Cara menggunakan |
+| --- | --- |
+| Katalog dan pencarian | Buka halaman utama untuk melihat media. Cari berdasarkan judul atau kategori; API publiknya `GET /api/media?search=judul` dan `GET /api/media?category=Anime`. Detail media tersedia di `GET /api/media/{id}`. |
+| Register dan login JWT | Daftar lewat form register atau `POST /api/auth/register`, lalu login melalui form atau `POST /api/auth/login`. Login menghasilkan access token. Register membuat role `user`. |
+| Akses berdasarkan role | User dapat melihat katalog dan mengelola koleksi miliknya. Creator dapat membuka Creator Studio. Endpoint yang memerlukan login memakai header `Authorization: Bearer <token>`; akses tanpa token ditolak `401`, dan role yang tidak sesuai ditolak `403`. |
+| Creator Studio dan CRUD media | Login dengan akun creator, buka Creator Studio, lalu tambah, lihat, edit, atau hapus media. Endpoint backend memakai `/api/creator/studio/media` dengan method `GET`, `POST`, `PATCH`, dan `DELETE`. |
+| Upload cover | Saat membuat atau mengedit media, pilih file JPG, JPEG, PNG, atau WEBP maksimal 2 MB. Untuk endpoint upload khusus, kirim `POST /api/creator/studio/media/{id}/cover` sebagai `multipart/form-data` dengan key `cover`. |
+| Koleksi pengguna | Saat login, tambahkan media ke koleksi atau lepaskan dari koleksi. Endpoint-nya `POST` dan `DELETE /api/users/{user}/collection/{media}`; daftar koleksi ada di `GET /api/users/{user}/collection`. |
+| Validasi dan respons error | Form menampilkan pesan validasi. API mengembalikan `422` untuk input tidak valid, `401` untuk autentikasi gagal, `403` untuk role/akses yang tidak sesuai, dan `404` untuk data yang tidak ditemukan. |
+| Pengujian Postman | Import `postman/FlipPlay_Modul5_Demo.postman_collection.json`, jalankan request sesuai urutannya, dan pilih file gambar pada request upload cover. Postman menyimpan token login untuk request yang memerlukan Bearer token. |
+
+## Akun demo
+
+| Role | Email | Password |
+| --- | --- | --- |
+| User | `demo@flipplay.test` | `password` |
+| Creator | `creator@flipplay.test` | `password` |
+
+## Dokumentasi tambahan
+
+- Daftar endpoint dan status respons: [`API.md`](API.md).
+- Panduan frontend dan alur demo: [`frontend/README.md`](frontend/README.md).
